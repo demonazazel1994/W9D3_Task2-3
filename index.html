@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listening Practice: Space Colonisation</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning-bg: #fff7ed;
+      --warning-border: #fb923c;
+      --border: #d1d5db;
+      --light: #f8fafc;
+      --blue-soft: #eaf2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 16px 50px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      color: white;
+      border-radius: 22px;
+      padding: 30px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: 1rem;
+    }
+
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 22px;
+      font-size: 0.96rem;
+    }
+
+    #results {
+      display: none;
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 22px;
+      margin: 24px 0;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.1);
+    }
+
+    #results h2 {
+      margin: 0 0 8px;
+    }
+
+    .score {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .completed-note {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .task-section {
+      margin-top: 30px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+      color: #111827;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .idea-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .idea-box h3 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .idea-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .idea-list li {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 13px;
+      padding: 11px 13px;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .question-card.incomplete {
+      border-color: var(--warning-border);
+      background: var(--warning-bg);
+    }
+
+    .question-number {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--blue-soft);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .instruction {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    label.option {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 13px;
+      padding: 12px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    label.option:hover {
+      background: #f3f4f6;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      margin-top: 4px;
+      transform: scale(1.15);
+      accent-color: var(--primary);
+    }
+
+    .warning {
+      display: none;
+      color: var(--danger);
+      font-weight: 800;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .question-card.incomplete .warning {
+      display: block;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-weight: 800;
+    }
+
+    .feedback.correct {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.incorrect {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .controls-after {
+      display: none;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    audio {
+      width: 100%;
+      margin: 8px 0 12px;
+    }
+
+    .transcript-toggle {
+      border: 1px solid var(--primary);
+      background: white;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .transcript-toggle:hover {
+      background: var(--blue-soft);
+    }
+
+    .transcript {
+      display: none;
+      background: var(--light);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #374151;
+      white-space: pre-wrap;
+      font-size: 0.96rem;
+    }
+
+    .submit-area {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      margin-top: 28px;
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+
+    #submitBtn {
+      width: 100%;
+      max-width: 380px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 1.08rem;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 15px 22px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    #submitBtn:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    #submitBtn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    #submitBtn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    #globalWarning {
+      display: none;
+      margin-top: 12px;
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 18px 12px 42px;
+      }
+
+      header {
+        padding: 22px 18px;
+        border-radius: 18px;
+      }
+
+      header h1 {
+        font-size: 1.55rem;
+      }
+
+      .section-title {
+        font-size: 1.15rem;
+        align-items: flex-start;
+      }
+
+      .badge {
+        min-width: 38px;
+        height: 38px;
+        border-radius: 12px;
+      }
+
+      .question-card {
+        padding: 16px;
+      }
+
+      .question-text {
+        font-size: 1rem;
+      }
+
+      label.option {
+        padding: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>Listening Practice: Space Colonisation</h1>
+      <p>Complete Task B, Task C, and Task E. Audio clips and transcripts will appear after you submit.</p>
+    </header>
+
+    <div class="notice">
+      Listen to the lecture with your class. Answer all questions first, then click <strong>Submit answer</strong>.
+      You cannot play individual audio clips before submission.
+    </div>
+
+    <div id="results">
+      <h2>Results</h2>
+      <div class="score" id="scoreText"></div>
+      <p class="completed-note">You can now replay each audio clip and show or hide the transcript for each question.</p>
+    </div>
+
+    <main id="quiz"></main>
+
+    <div class="submit-area">
+      <button id="submitBtn" disabled>Submit answer</button>
+      <div id="globalWarning">Please complete all questions before submitting.</div>
+    </div>
+  </div>
+
+  <script>
+    const tasks = [
+      {
+        taskId: "B",
+        title: "Choose the best answer (a–d) according to the information given in the lecture.",
+        ideas: null,
+        questions: [
+          {
+            id: "B1",
+            type: "mcq",
+            question: "SpaceX believes that humans should colonise Mars to _____.",
+            audio: "Q1.mp3",
+            timeRange: { start: "00:00:41", end: "00:01:17" },
+            options: [
+              { value: "a", text: "protect humans from disasters" },
+              { value: "b", text: "create new Earth-like planets" },
+              { value: "c", text: "solve pollution problems on Earth" },
+              { value: "d", text: "encourage international cooperation" }
+            ],
+            answer: ["a"],
+            transcript: `One of the strongest supporters is SpaceX, a private space company led by Elon Musk. SpaceX argues that humans should not live only on one planet. According to the company, Earth faces many risks, such as climate change and nuclear war. If all humans stay on Earth, one major disaster could put the future of humans at risk. For this reason, SpaceX believes that moving to Mars could be a backup plan for human beings.`
+          },
+          {
+            id: "B2",
+            type: "mcq",
+            question: "NASA says past space trips have produced _____.",
+            audio: "Q2.mp3",
+            timeRange: { start: "00:02:15", end: "00:02:24" },
+            options: [
+              { value: "a", text: "nuclear power plants" },
+              { value: "b", text: "better energy systems" },
+              { value: "c", text: "GPS and better materials" },
+              { value: "d", text: "different ways to grow food" }
+            ],
+            answer: ["c"],
+            transcript: `Past space trips have already produced useful technology, such as GPS and improved materials.`
+          },
+          {
+            id: "B3",
+            type: "mcq",
+            question: "Environmental organisations warn that moving to another planet may _____.",
+            audio: "Q3.mp3",
+            timeRange: { start: "00:03:37", end: "00:03:53" },
+            options: [
+              { value: "a", text: "create more serious pollution on Earth" },
+              { value: "b", text: "encourage humans to live more sustainably" },
+              { value: "c", text: "cause climate change, pollution, and loss of biodiversity" },
+              { value: "d", text: "suggest that humans can escape when they damage an environment" }
+            ],
+            answer: ["d"],
+            transcript: `Environmental groups also argue that moving to another planet may suggest that humans can simply leave when they damage an environment. In contrast to SpaceX, these groups believe this attitude is dangerous.`
+          },
+          {
+            id: "B4",
+            type: "mcq",
+            question: "According to Bruce Jakosky, which of the following is NOT a reason why living on Mars would be difficult?",
+            audio: "Q4.mp3",
+            timeRange: { start: "00:04:17", end: "00:04:58" },
+            options: [
+              { value: "a", text: "It has a warm atmosphere" },
+              { value: "b", text: "There is very limited water available" },
+              { value: "c", text: "Humans would need to live in closed environments" },
+              { value: "d", text: "Mars is extremely cold and has dangerous radiation" }
+            ],
+            answer: ["a"],
+            transcript: `He argues that changing Mars into an Earth-like planet is almost impossible with current technology. According to his research, Mars does not have enough resources to create a warm atmosphere that is safe to breathe. Joukowsky also disagrees with the idea that Mars could easily support human life. He explains that Mars has very low temperatures, high radiation, and very little water. Humans would need to live in closed environments and depend on complex machines to survive.`
+          },
+          {
+            id: "B5",
+            type: "mcq",
+            question: "Some organisations plan to take small steps, such as _____.",
+            audio: "Q5.mp3",
+            timeRange: { start: "00:05:12", end: "00:05:24" },
+            options: [
+              { value: "a", text: "building permanent cities on Mars" },
+              { value: "b", text: "setting up long-term homes in space" },
+              { value: "c", text: "sending robots to live on distant planets" },
+              { value: "d", text: "moving large groups of people to the Moon and Mars" }
+            ],
+            answer: ["b"],
+            transcript: `Some organisations plan to take small steps, such as building long-term space stations or sending humans on short space trips to the Moon and Mars.`
+          }
+        ]
+      },
+      {
+        taskId: "C",
+        title: "Match the organisation to their idea (A–D). There are TWO extra options.",
+        ideas: [
+          { value: "A", text: "Space projects help countries collaborate and use technology peacefully." },
+          { value: "B", text: "Humans should focus on fixing environmental problems on Earth before going to space." },
+          { value: "C", text: "Space colonisation is an escape from Earth." },
+          { value: "D", text: "Living on more than one planet can protect humans from future dangers on Earth." }
+        ],
+        questions: [
+          {
+            id: "C1",
+            type: "matchingSingle",
+            question: "SpaceX",
+            audio: "Q6.mp3",
+            timeRange: { start: "00:00:41", end: "00:01:17" },
+            options: [
+              { value: "A", text: "Space projects help countries collaborate and use technology peacefully." },
+              { value: "B", text: "Humans should focus on fixing environmental problems on Earth before going to space." },
+              { value: "C", text: "Space colonisation is an escape from Earth." },
+              { value: "D", text: "Living on more than one planet can protect humans from future dangers on Earth." }
+            ],
+            answer: ["D"],
+            transcript: `One of the strongest supporters is SpaceX, a private space company led by Elon Musk. SpaceX argues that humans should not live only on one planet. According to the company, Earth faces many risks, such as climate change and nuclear war. If all humans stay on Earth, one major disaster could put the future of humans at risk. For this reason, SpaceX believes that moving to Mars could be a backup plan for human beings.`
+          },
+          {
+            id: "C2",
+            type: "matchingSingle",
+            question: "NASA",
+            audio: "Q7.mp3",
+            timeRange: { start: "00:02:33", end: "00:02:54" },
+            options: [
+              { value: "A", text: "Space projects help countries collaborate and use technology peacefully." },
+              { value: "B", text: "Humans should focus on fixing environmental problems on Earth before going to space." },
+              { value: "C", text: "Space colonisation is an escape from Earth." },
+              { value: "D", text: "Living on more than one planet can protect humans from future dangers on Earth." }
+            ],
+            answer: ["A"],
+            transcript: `Beyond this, NASA believes that space colonization can encourage international cooperation. This is because large space projects often involve many countries working together. This cooperation can reduce conflict and encourage peaceful use of technology.`
+          }
+        ]
+      },
+      {
+        taskId: "E",
+        title: "Match the organisation/person to their idea (A–E). There are TWO extra options.",
+        ideas: [
+          { value: "A", text: "Humans should solve environmental problems on Earth before spending money on living on another planet." },
+          { value: "B", text: "Mars does not have the natural conditions needed to support human life with current technology." },
+          { value: "C", text: "Living on another planet would be easy once humans build advanced cities there." },
+          { value: "D", text: "Trying to live on another planet may encourage people to ignore damage done to Earth." },
+          { value: "E", text: "Space colonisation will lead to global conflicts on Earth." }
+        ],
+        questions: [
+          {
+            id: "E1",
+            type: "matchingMulti",
+            question: "Environmental organisations",
+            instruction: "Choose TWO ideas.",
+            audio: "Q8.mp3",
+            timeRange: { start: "00:03:04", end: "00:04:03" },
+            options: [
+              { value: "A", text: "Humans should solve environmental problems on Earth before spending money on living on another planet." },
+              { value: "B", text: "Mars does not have the natural conditions needed to support human life with current technology." },
+              { value: "C", text: "Living on another planet would be easy once humans build advanced cities there." },
+              { value: "D", text: "Trying to live on another planet may encourage people to ignore damage done to Earth." },
+              { value: "E", text: "Space colonisation will lead to global conflicts on Earth." }
+            ],
+            answer: ["A", "D"],
+            transcript: `One opposing voice comes from environmental organisations. These groups argue that humans should focus on protecting Earth before trying to live on another planet. They point out that climate change, pollution and the loss of animals and plants are already serious problems. According to this view, spending billions of dollars on space colonisation takes attention and resources away from very serious problems on Earth. Environmental groups also argue that moving to another planet may suggest that humans can simply leave when they damage an environment. In contrast to SpaceX, these groups believe this attitude is dangerous. They argue that humans should learn to live in a more sustainable way on Earth, instead of repeating the same mistakes elsewhere.`
+          },
+          {
+            id: "E2",
+            type: "matchingSingle",
+            question: "Bruce Jakosky",
+            instruction: "Choose ONE idea.",
+            audio: "Q9.mp3",
+            timeRange: { start: "00:04:03", end: "00:05:06" },
+            options: [
+              { value: "A", text: "Humans should solve environmental problems on Earth before spending money on living on another planet." },
+              { value: "B", text: "Mars does not have the natural conditions needed to support human life with current technology." },
+              { value: "C", text: "Living on another planet would be easy once humans build advanced cities there." },
+              { value: "D", text: "Trying to live on another planet may encourage people to ignore damage done to Earth." },
+              { value: "E", text: "Space colonisation will lead to global conflicts on Earth." }
+            ],
+            answer: ["B"],
+            transcript: `Another strong critic is Bruce Joukowsky, a scientist who has worked with NASA. Notably, while NASA supports exploration, Joukowsky disagrees with the idea of colonizing Mars. He argues that changing Mars into an Earth-like planet is almost impossible with current technology. According to his research, Mars does not have enough resources to create a warm atmosphere that is safe to breathe. Joukowsky also disagrees with the idea that Mars could easily support human life. He explains that Mars has very low temperatures, high radiation, and very little water. Humans would need to live in closed environments and depend on complex machines to survive. In his opinion, this would make life on Mars difficult and uncomfortable for long periods of time.`
+          }
+        ]
+      }
+    ];
+
+    const quizData = tasks.flatMap(task =>
+      task.questions.map(question => ({
+        ...question,
+        taskId: task.taskId,
+        taskTitle: task.title
+      }))
+    );
+
+    const quizEl = document.getElementById("quiz");
+    const submitBtn = document.getElementById("submitBtn");
+    const globalWarning = document.getElementById("globalWarning");
+    const resultsEl = document.getElementById("results");
+    const scoreText = document.getElementById("scoreText");
+
+    let submitted = false;
+
+    function renderQuiz() {
+      tasks.forEach(task => {
+        const taskSection = document.createElement("section");
+        taskSection.className = "task-section";
+        taskSection.innerHTML = `
+          <h2 class="section-title">
+            <span class="badge">${task.taskId}</span>
+            <span>${task.title}</span>
+          </h2>
+        `;
+
+        if (task.ideas) {
+          const ideaBox = document.createElement("div");
+          ideaBox.className = "idea-box";
+          ideaBox.innerHTML = `
+            <h3>Ideas</h3>
+            <ul class="idea-list">
+              ${task.ideas.map(idea => `
+                <li><strong>${idea.value}.</strong> ${idea.text}</li>
+              `).join("")}
+            </ul>
+          `;
+          taskSection.appendChild(ideaBox);
+        }
+
+        task.questions.forEach((item, index) => {
+          const globalIndex = quizData.findIndex(q => q.id === item.id) + 1;
+          const card = document.createElement("section");
+          card.className = "question-card";
+          card.id = `card-${item.id}`;
+
+          const inputType = item.type === "matchingMulti" ? "checkbox" : "radio";
+
+          const optionsHtml = item.options.map(opt => `
+            <label class="option">
+              <input 
+                type="${inputType}" 
+                name="${item.id}" 
+                value="${opt.value}" 
+                aria-label="${opt.value}"
+              />
+              <span><strong>${opt.value.toUpperCase()}.</strong> ${opt.text}</span>
+            </label>
+          `).join("");
+
+          card.innerHTML = `
+            <div class="question-number">Question ${globalIndex}</div>
+            <div class="question-text">${item.question}</div>
+            ${item.instruction ? `<div class="instruction">${item.instruction}</div>` : ""}
+            <div class="options">${optionsHtml}</div>
+            <div class="warning">This question is incomplete.</div>
+
+            <div class="feedback" id="feedback-${item.id}"></div>
+
+            <div class="controls-after" id="after-${item.id}">
+              <strong>Audio clip</strong>
+              <audio controls preload="none" src="${item.audio}"></audio>
+              <button class="transcript-toggle" type="button" data-target="transcript-${item.id}">
+                Show transcript
+              </button>
+              <div class="transcript" id="transcript-${item.id}">${item.transcript}</div>
+            </div>
+          `;
+
+          taskSection.appendChild(card);
+        });
+
+        quizEl.appendChild(taskSection);
+      });
+
+      document.querySelectorAll("input").forEach(input => {
+        input.addEventListener("change", () => {
+          if (!submitted) {
+            clearIncomplete(input.name);
+            updateSubmitState();
+          }
+        });
+      });
+
+      document.querySelectorAll(".transcript-toggle").forEach(button => {
+        button.addEventListener("click", () => {
+          const transcript = document.getElementById(button.dataset.target);
+          const isOpen = transcript.style.display === "block";
+          transcript.style.display = isOpen ? "none" : "block";
+          button.textContent = isOpen ? "Show transcript" : "Hide transcript";
+        });
+      });
+
+      document.querySelectorAll("audio").forEach(audio => {
+        audio.addEventListener("play", () => {
+          document.querySelectorAll("audio").forEach(other => {
+            if (other !== audio) {
+              other.pause();
+              other.currentTime = 0;
+            }
+          });
+        });
+      });
+    }
+
+    function getSelectedValues(id) {
+      return Array.from(document.querySelectorAll(`input[name="${id}"]:checked`))
+        .map(input => input.value);
+    }
+
+    function arraysEqualAsSets(a, b) {
+      if (a.length !== b.length) return false;
+      const sortedA = [...a].sort();
+      const sortedB = [...b].sort();
+      return sortedA.every((value, index) => value === sortedB[index]);
+    }
+
+    function isQuestionComplete(item) {
+      const selected = getSelectedValues(item.id);
+
+      if (item.type === "matchingMulti") {
+        return selected.length === item.answer.length;
+      }
+
+      return selected.length === 1;
+    }
+
+    function allComplete() {
+      return quizData.every(isQuestionComplete);
+    }
+
+    function updateSubmitState() {
+      submitBtn.disabled = !allComplete();
+      if (allComplete()) {
+        globalWarning.style.display = "none";
+      }
+    }
+
+    function clearIncomplete(id) {
+      const item = quizData.find(q => q.id === id);
+      const card = document.getElementById(`card-${id}`);
+      if (item && isQuestionComplete(item)) {
+        card.classList.remove("incomplete");
+      }
+    }
+
+    function markIncompleteQuestions() {
+      let firstIncomplete = null;
+
+      quizData.forEach(item => {
+        const card = document.getElementById(`card-${item.id}`);
+        if (!isQuestionComplete(item)) {
+          card.classList.add("incomplete");
+          if (!firstIncomplete) firstIncomplete = card;
+        } else {
+          card.classList.remove("incomplete");
+        }
+      });
+
+      if (firstIncomplete) {
+        firstIncomplete.scrollIntoView({ behavior: "smooth", block: "center" });
+        const firstInput = firstIncomplete.querySelector("input");
+        if (firstInput) firstInput.focus();
+      }
+    }
+
+    function submitQuiz() {
+      if (!allComplete()) {
+        globalWarning.style.display = "block";
+        markIncompleteQuestions();
+        return;
+      }
+
+      submitted = true;
+      let score = 0;
+
+      quizData.forEach(item => {
+        const selected = getSelectedValues(item.id);
+        const correct = arraysEqualAsSets(selected, item.answer);
+        const feedback = document.getElementById(`feedback-${item.id}`);
+        const after = document.getElementById(`after-${item.id}`);
+        const card = document.getElementById(`card-${item.id}`);
+
+        card.classList.remove("incomplete");
+
+        if (correct) {
+          score++;
+          feedback.className = "feedback correct";
+          feedback.textContent = "Correct.";
+        } else {
+          feedback.className = "feedback incorrect";
+          feedback.textContent = `Incorrect. Correct answer: ${item.answer.join(", ").toUpperCase()}`;
+        }
+
+        feedback.style.display = "block";
+        after.style.display = "block";
+
+        document.querySelectorAll(`input[name="${item.id}"]`).forEach(input => {
+          input.disabled = true;
+        });
+      });
+
+      const percentage = Math.round((score / quizData.length) * 100);
+      scoreText.textContent = `${score} / ${quizData.length} correct (${percentage}%)`;
+      resultsEl.style.display = "block";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitted";
+      globalWarning.style.display = "none";
+
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    submitBtn.addEventListener("click", submitQuiz);
+
+    renderQuiz();
+    updateSubmitState();
+  </script>
+</body>
+</html>
